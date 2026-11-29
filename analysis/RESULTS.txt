@@ -1,0 +1,39 @@
+RESULTS: Part 1, statistical tests on Dice
+Scans: 150 (MSD Task07 pancreas, seed 44).
+Source data: results/ (per-scan summary CSVs). Scripts are not in this folder.
+
+
+STEPS
+- Per-scan volume Dice from each run's summary CSV. All five runs cover the same 150 scans.
+- Mean and SD per run.
+- Five paired comparisons. Difference = first run minus second run.
+- Paired Wilcoxon signed-rank test (two-sided).
+- Bootstrap 95% CI for the mean paired difference: 10,000 resamples, seed 44, percentile method.
+- Holm step-down correction across the five comparisons.
+
+
+MEAN VOLUME DICE PER RUN (n = 150)
+Run          Mean      SD
+Baseline     0.7541    0.0997
+Every 5      0.6985    0.1084
+Every 10     0.6415    0.1243
+Every 15     0.5986    0.1456
+Every 20     0.5744    0.1549
+
+
+PAIRED COMPARISONS
+Pair                     Mean diff   95% CI (bootstrap)     Wilcoxon p    Holm p
+Baseline vs Every 5      0.0556      [0.0494, 0.0621]       5.60e-25      1.68e-24
+Baseline vs Every 10     0.1126      [0.1002, 0.1251]       7.07e-25      1.68e-24
+Baseline vs Every 15     0.1555      [0.1382, 0.1732]       1.28e-25      5.12e-25
+Baseline vs Every 20     0.1797      [0.1602, 0.1998]       5.78e-26      2.89e-25
+Every 5 vs Every 10      0.0570      [0.0469, 0.0673]       1.69e-18      1.69e-18
+
+
+WHAT THE TESTS SHOW
+- Every interval run is less accurate than the baseline. The loss grows as the interval grows: 0.056 at every 5, 0.113 at every 10, 0.156 at every 15, 0.180 at every 20.
+- Every 5 is more accurate than every 10 (by 0.057).
+- Every CI excludes zero, and every Holm-adjusted p-value is far below 0.05. The differences are consistent across scans, not driven by a few outliers.
+- Standard deviations rise as boxes get sparser, so results also vary more from scan to scan.
+
+Figures: stats_report.pdf, pages 2-4 (mean Dice bars, paired-difference forest plot, per-scan difference histograms).
