@@ -1,0 +1,112 @@
+﻿FAILURE TYPES FOR COLLAPSED SLICES (Dice < 0.2)
+Source: Kaggle masks (every_slice, fixed_5, fixed_10, fixed_15, fixed_20) for pancreas_186 and pancreas_265.
+Categories: empty = no prediction; wrong place = zero overlap with ground truth;
+too large / too small = predicted area more than 1.5x or less than 1/1.5x ground truth; shape/other = everything else.
+since_box = slices since the most recent box (None = before the first box).
+base = every-slice baseline Dice on the same slice.
+
+
+===== pancreas_186 =====
+
+-- fixed_5: boxes at slices [8, 13, 18, 23, 28]
+slice since_box   dice   base  pred_px   gt_px  category
+   19         1   0.00   0.77     4393     833  wrong place
+   20         2   0.12   0.44     4639     706  too large
+
+-- fixed_10: boxes at slices [13, 23]
+slice since_box   dice   base  pred_px   gt_px  category
+    8      None   0.03   0.71     1031      18  too large
+   14         1   0.00   0.85     5226    1993  too large
+   15         2   0.00   0.91     5057    2273  wrong place
+   16         3   0.00   0.79     5083    2210  wrong place
+   17         4   0.00   0.76     5910    1928  wrong place
+   18         5   0.04   0.48     4207    1320  too large
+   19         6   0.00   0.77     4393     833  wrong place
+   20         7   0.12   0.44     4639     706  too large
+
+-- fixed_15: boxes at slices [8, 23]
+slice since_box   dice   base  pred_px   gt_px  category
+    9         1   0.09   0.32     5668     314  too large
+   10         2   0.05   0.63     5046     752  too large
+   11         3   0.01   0.88     5695     950  too large
+   12         4   0.00   0.78     4553    1286  too large
+   13         5   0.00   0.93     6190    1749  too large
+   14         6   0.00   0.85     5226    1993  too large
+   15         7   0.00   0.91     5057    2273  wrong place
+   16         8   0.00   0.79     5083    2210  wrong place
+   17         9   0.00   0.76     5910    1928  wrong place
+   18        10   0.04   0.48     4207    1320  too large
+   19        11   0.00   0.77     4393     833  wrong place
+   20        12   0.12   0.44     4639     706  too large
+
+-- fixed_20: boxes at slices [23]
+slice since_box   dice   base  pred_px   gt_px  category
+    8      None   0.01   0.71     5269      18  too large
+    9      None   0.09   0.32     5668     314  too large
+   10      None   0.05   0.63     5046     752  too large
+   11      None   0.01   0.88     5695     950  too large
+   12      None   0.00   0.78     4553    1286  too large
+   13      None   0.00   0.93     6190    1749  too large
+   14      None   0.00   0.85     5226    1993  too large
+   15      None   0.00   0.91     5057    2273  wrong place
+   16      None   0.00   0.76     5083    2210  wrong place
+   17      None   0.00   0.76     5910    1928  wrong place
+   18      None   0.04   0.48     4207    1320  too large
+   19      None   0.00   0.77     4393     833  wrong place
+   20      None   0.12   0.44     4639     706  too large
+
+
+===== pancreas_265 =====
+
+-- fixed_5: boxes at slices [22, 27, 32, 37, 42, 47, 52]
+slice since_box   dice   base  pred_px   gt_px  category
+   19      None   0.20   0.44      570      63  too large
+   37         0   0.05   0.05      473     585  shape/other
+   38         1   0.06   0.46      489     639  shape/other
+   39         2   0.04   0.46      431     692  too small
+   40         3   0.06   0.67      430     470  shape/other
+   41         4   0.07   0.08      559     544  shape/other
+
+-- fixed_10: boxes at slices [27, 37, 47]
+slice since_box   dice   base  pred_px   gt_px  category
+   19      None   0.14   0.44      833      63  too large
+   37         0   0.05   0.05      473     585  shape/other
+   38         1   0.06   0.46      489     639  shape/other
+   39         2   0.04   0.46      431     692  too small
+   40         3   0.06   0.67      430     470  shape/other
+   41         4   0.07   0.08      559     544  shape/other
+   42         5   0.03   0.21      618     682  shape/other
+   43         6   0.01   0.22      700     805  shape/other
+   44         7   0.01   0.25      836     930  shape/other
+   45         8   0.01   0.61      997    1055  shape/other
+   46         9   0.01   0.50     1133    1158  shape/other
+   56         9   0.14   0.82      804      61  too large
+
+-- fixed_15: boxes at slices [27, 42]
+slice since_box   dice   base  pred_px   gt_px  category
+   19      None   0.14   0.44      833      63  too large
+   39        12   0.06   0.46     1288     692  too large
+   40        13   0.01   0.67     1079     470  too large
+   41        14   0.00   0.08      709     544  wrong place
+   47         5   0.10   0.49     1565    1243  shape/other
+   48         6   0.01   0.89     1369    1227  shape/other
+   49         7   0.00   0.93     1151    1207  wrong place
+   50         8   0.00   0.92     1140    1123  wrong place
+   51         9   0.00   0.90      953     951  wrong place
+   53        11   0.00   0.88     1037     619  wrong place
+   54        12   0.00   0.89     1116     448  wrong place
+   55        13   0.00   0.85     1074     280  wrong place
+   56        14   0.00   0.82      955      61  wrong place
+
+-- fixed_20: boxes at slices [27, 47]
+slice since_box   dice   base  pred_px   gt_px  category
+   19      None   0.14   0.44      833      63  too large
+   39        12   0.06   0.46     1288     692  too large
+   40        13   0.01   0.67     1079     470  too large
+   41        14   0.00   0.08      709     544  wrong place
+   42        15   0.00   0.21      671     682  wrong place
+   43        16   0.00   0.22      744     805  wrong place
+   44        17   0.00   0.25      795     930  wrong place
+   45        18   0.00   0.61      590    1055  wrong place
+   46        19   0.00   0.50      417    1158  wrong place
+   56         9   0.14   0.82      804      61  too large
