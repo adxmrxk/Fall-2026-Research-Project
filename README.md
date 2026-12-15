@@ -1,6 +1,6 @@
 # Fall 2026 Research: Box-Prompt Strategies for SAM 2 Pancreas Segmentation
 
-# Last Updated 2026-11-23
+# Last Updated 2026-12-15
 
 ## Introduction
 
@@ -103,6 +103,20 @@ Compared with the baseline on the same 150 scans, every-20 uses 1.7400 boxes per
 | Every 15 | 2.0933             | 0.5986     | 0.1555                |
 | Every 20 | 1.7400             | 0.5744     | 0.1797                |
 
+### Single box, one prompt per scan (tuning set, 35 scans)
+
+This run uses a different set of scans. The 35 tuning scans (`seed44_prompt_strategy_test/tuning_seed44.txt`) were drawn from the 131 scans not in the 150-scan sample, so none of them overlap with the rows above. One box is placed on the largest pancreas slice, propagated forward and backward, and never re-prompted.
+
+| Scans | Avg boxes per scan | Avg Dice | Median Dice | Min Dice           | Max Dice           | Scans below 0.3 |
+| ----- | ------------------ | -------- | ----------- | ------------------ | ------------------ | --------------- |
+| 35    | 1.00               | 0.5491   | 0.5807      | 0.1802 (pancreas_343) | 0.7676 (pancreas_179) | 5               |
+
+The five scans below 0.3 are `pancreas_056`, `pancreas_230`, `pancreas_343`, `pancreas_377`, and `pancreas_387`.
+
+**What the detail shows (preliminary):** Dice often drops below 0.2 for long stretches away from the box. For example, `pancreas_056` is below 0.2 for slices 24–42, and `pancreas_343` for slices 15–32. Large jumps in mask area or centroid do not reliably mark these drops. A first pass flagged 144 such jumps (area change over 1.5× or under 0.67×, or centroid shift over 15 px), and only 72 of them fell within 3 slices of a Dice below 0.2.
+
+**Comparison:** These numbers cannot be compared directly to the 150-scan rows, because the scans are different. The closest comparison is the trend across the 150-scan runs (every 5 → 20 boxes lose Dice as the box count falls), where a single box landing at 0.549 sits at the low end. A baseline run on these 35 scans is needed to say how much Dice the single box costs.
+
 ### Next experiments (planned)
 
 Each experiment will run on the same 150 scans, split into the same three parts.
@@ -136,4 +150,4 @@ Each experiment will run on the same 150 scans, split into the same three parts.
 - `seed44_prompt_strategy_test/sample_seed44_n150.txt`: the 150 scans used in every run.
 - `pilot/pilot_confidence.py`: the setup code (model loading, data loading, Dice) that `runner.py` reuses.
 - `background-papers/`: reading notes on the papers behind the project.
-- `results/`: the output CSVs from the experiment runs, with one subfolder per run (`baseline_every_slice/`, `every_10/`, `fixed_5/`, `fixed_15/`, `fixed_20/`). Each subfolder has per-slice run files (`run_*` / `every_slice_*` / `every_10_slices_*`) and per-scan summary files (`summary_*`).
+- `results/`: the output CSVs from the experiment runs, with one subfolder per run (`baseline_every_slice/`, `every_10/`, `fixed_5/`, `fixed_15/`, `fixed_20/`, `single_box/`). Each subfolder has per-slice run files (`run_*` / `every_slice_*` / `every_10_slices_*`) and per-scan summary files (`summary_*`).
