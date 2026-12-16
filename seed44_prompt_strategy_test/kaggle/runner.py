@@ -173,8 +173,21 @@ def main():
             overlap += np.logical_and(pred, gt_slice).sum()
             pred_total += pred.sum()
             rows.append({"case": case, "slice": z, "conf": iou, "dice": pc.dice(pred, gt_slice),
-                         "prompts_for_case": prompts})
-        np.savez_compressed(os.path.join(HERE, f"masks_{case}_{TAG}.npz"), **masks)  # predicted masks
+                         "prompts_for_case": prompts, "gt_px": int(gt_slice.sum()),
+                         "pred_px": int(pred.sum())})
+        mask_path = os.path.join(HERE, f"masks_{case}_{TAG}.npz")
+        np.savez_compressed(mask_path, **masks)  # predicted masks
+        # Check: reload the saved masks from disk and recompute Dice against the ground truth
+        saved = np.load(mask_path)
+        bad = 0
+        for r in rows:
+            if r["case"] != case:
+                continue
+            z = r["slice"]
+            r["dice_reloaded"] = pc.dice(saved[f"z{z:03d}"], gt[:, :, z].T)
+            if abs(r["dice_reloaded"] - r["dice"]) > 1e-6:
+                bad += 1
+        print(f"[{case}] saved-mask check: {bad} slices disagree with the run's Dice", flush=True)
         # Dice over the pancreas slices (prof's method): 2 * overlap / (all predicted + all ground truth)
         denom = pred_total + gt.sum()
         volume_d = float(2 * overlap / denom) if denom > 0 else float("nan")

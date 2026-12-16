@@ -1,6 +1,6 @@
 # Fall 2026 Research: Box-Prompt Strategies for SAM 2 Pancreas Segmentation
 
-# Last Updated 2026-12-15
+# Last Updated 2026-12-16
 
 ## Introduction
 
@@ -17,6 +17,7 @@ This project looks at how much manual input SAM 2 needs to segment the pancreas 
 SAM 2 video predictor (`sam2.1_hiera_small`) with box prompts. Scoring follows the supervisor's rules:
 
 - Dice is computed over the **pancreas slices only** (slices with a non-empty ground-truth mask), per scan, using the whole volume: `2 × overlap / (predicted + ground truth)`.
+- Ground truth is label 1 (pancreas) in the MSD label files. Label 2 (tumor) is left out of all scoring.
 - Propagation runs across the organ's extent, from the first to the last pancreas slice. Slices with no pancreas get no box or prediction.
 - The various experiments we conduct fall into one of the two categories:
   1. **Interval re-prompting:** a new box is placed at a fixed spacing, such as every 5th, 10th, 15th, 20th, etc pancreas slice, whatever the mask looks like.
@@ -97,7 +98,7 @@ Compared with the baseline on the same 150 scans, every-20 uses 1.7400 boxes per
 
 | Run      | Avg boxes per scan | Avg Dice   | Dice lost vs baseline |
 | -------- | ------------------ | ---------- | --------------------- |
-| Baseline | 31.9600            | 0.7541     | —                     |
+| Baseline | 31.9600            | 0.7541     | n/a                   |
 | Every 5  | 6.3867             | 0.6985     | 0.0556                |
 | Every 10 | 3.1133             | 0.6415     | 0.1126                |
 | Every 15 | 2.0933             | 0.5986     | 0.1555                |
@@ -115,7 +116,19 @@ The five scans below 0.3 are `pancreas_056`, `pancreas_230`, `pancreas_343`, `pa
 
 **What the detail shows (preliminary):** Dice often drops below 0.2 for long stretches away from the box. For example, `pancreas_056` is below 0.2 for slices 24–42, and `pancreas_343` for slices 15–32. Large jumps in mask area or centroid do not reliably mark these drops. A first pass flagged 144 such jumps (area change over 1.5× or under 0.67×, or centroid shift over 15 px), and only 72 of them fell within 3 slices of a Dice below 0.2.
 
-**Comparison:** These numbers cannot be compared directly to the 150-scan rows, because the scans are different. The closest comparison is the trend across the 150-scan runs (every 5 → 20 boxes lose Dice as the box count falls), where a single box landing at 0.549 sits at the low end. A baseline run on these 35 scans is needed to say how much Dice the single box costs.
+**Checking the run.** The first pass of this run had a labelling mistake in my local checks: I counted label 2 (tumor) as pancreas. The run itself scores label 1 only, and the second run (Kaggle version 383470637) was made with a runner that saves the ground-truth pixel count and reloads each saved mask to recompute its Dice. Across all 1,027 slices, the reloaded Dice matches the reported Dice, and the ground-truth pixel counts match the label files when only label 1 is counted. The per-scan results are in `results/single_box/run_single_35_v2.csv`.
+
+**Boundary metrics.** HD95 and NSD (2 mm) were computed from the saved masks with `analysis/hd95_nsd.py`. Results are in `results/single_box/boundary_metrics_single_35.csv`.
+
+| Metric | Mean | Median | Min | Max |
+| ------ | ---- | ------ | --- | --- |
+| Volume Dice | 0.5491 | 0.5807 | 0.1802 | 0.7676 |
+| HD95 (mm) | 31.79 | 26.62 | 11.37 | 104.26 |
+| NSD at 2 mm | 0.3546 | 0.3638 | 0.1524 | 0.5369 |
+
+The distances use a plain numpy calculation rather than a library routine. The Dice values match the run for all 35 scans, but the distance values have not yet been checked against a library implementation.
+
+These numbers cannot be compared directly with the 150-scan rows, because the scans are different. The nearest comparison is the trend across the 150-scan runs, where a single box at 0.549 sits at the low end. A baseline on these 35 scans is still needed to say how much Dice the single box costs.
 
 ### Next experiments (planned)
 
@@ -150,4 +163,7 @@ Each experiment will run on the same 150 scans, split into the same three parts.
 - `seed44_prompt_strategy_test/sample_seed44_n150.txt`: the 150 scans used in every run.
 - `pilot/pilot_confidence.py`: the setup code (model loading, data loading, Dice) that `runner.py` reuses.
 - `background-papers/`: reading notes on the papers behind the project.
+- `analysis/`: analysis scripts and their outputs. `hd95_nsd.py` computes HD95 and NSD for the single-box run from the saved masks. The masks are not in this repo (too large), so the script expects them in a local `single_masks` folder.
 - `results/`: the output CSVs from the experiment runs, with one subfolder per run (`baseline_every_slice/`, `every_10/`, `fixed_5/`, `fixed_15/`, `fixed_20/`, `single_box/`). Each subfolder has per-slice run files (`run_*` / `every_slice_*` / `every_10_slices_*`) and per-scan summary files (`summary_*`).
+  - `results/single_box/`: the single-box run on the 35 tuning scans. `run_single_35.csv` and `summary_single_35.csv` are from the first run. `detail_single_35.csv` has the per-slice area, centroid, and object score. `run_single_35_v2.csv` is the second run, which adds ground-truth pixel counts and a Dice recheck. `boundary_metrics_single_35.csv` has HD95 and NSD per scan.
+- `seed44_prompt_strategy_test/kaggle/runner.py` also saves the ground-truth pixel count (`gt_px`) and reloads each saved mask to check its Dice (`dice_reloaded`).
