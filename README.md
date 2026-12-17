@@ -1,6 +1,6 @@
 # Fall 2026 Research: Box-Prompt Strategies for SAM 2 Pancreas Segmentation
 
-# Last Updated 2026-12-16
+# Last Updated 2026-12-17
 
 ## Introduction
 
@@ -128,7 +128,16 @@ The five scans below 0.3 are `pancreas_056`, `pancreas_230`, `pancreas_343`, `pa
 
 The distances use a plain numpy calculation rather than a library routine. The Dice values match the run for all 35 scans, but the distance values have not yet been checked against a library implementation.
 
-These numbers cannot be compared directly with the 150-scan rows, because the scans are different. The nearest comparison is the trend across the 150-scan runs, where a single box at 0.549 sits at the low end. A baseline on these 35 scans is still needed to say how much Dice the single box costs.
+**Baseline on the same 35 scans (box on every pancreas slice).** This run is the reference point for the single box. It gives an average Dice of 0.747 (median 0.771, range 0.47 to 0.88), using 29.3 boxes per scan on average. The results are in `results/baseline_every_slice_35/`.
+
+| Method | Avg boxes per scan | Avg Dice | Median Dice | Min Dice | Max Dice |
+| ------ | ------------------ | -------- | ----------- | -------- | -------- |
+| Every slice (baseline) | 29.34 | 0.7469 | 0.7709 | 0.4662 (pancreas_387) | 0.8841 (pancreas_343) |
+| Single box | 1.00 | 0.5491 | 0.5807 | 0.1802 (pancreas_343) | 0.7676 (pancreas_179) |
+
+Paired by scan, the single box scored lower than the baseline on all 35 scans. The mean difference is 0.198 Dice (median 0.158). Two scans were within 0.05 of the baseline. So on these scans, one box gives up about 0.2 Dice compared with a box on every slice.
+
+These numbers come from different scans than the 150-scan rows, so they cannot be compared directly with those rows.
 
 ### Next experiments (planned)
 
@@ -164,6 +173,7 @@ Each experiment will run on the same 150 scans, split into the same three parts.
 - `pilot/pilot_confidence.py`: the setup code (model loading, data loading, Dice) that `runner.py` reuses.
 - `background-papers/`: reading notes on the papers behind the project.
 - `analysis/`: analysis scripts and their outputs. `hd95_nsd.py` computes HD95 and NSD for the single-box run from the saved masks. The masks are not in this repo (too large), so the script expects them in a local `single_masks` folder.
-- `results/`: the output CSVs from the experiment runs, with one subfolder per run (`baseline_every_slice/`, `every_10/`, `fixed_5/`, `fixed_15/`, `fixed_20/`, `single_box/`). Each subfolder has per-slice run files (`run_*` / `every_slice_*` / `every_10_slices_*`) and per-scan summary files (`summary_*`).
+- `results/`: the output CSVs from the experiment runs, with one subfolder per run (`baseline_every_slice/`, `baseline_every_slice_35/`, `every_10/`, `fixed_5/`, `fixed_15/`, `fixed_20/`, `single_box/`). Each subfolder has per-slice run files (`run_*` / `every_slice_*` / `every_10_slices_*`) and per-scan summary files (`summary_*`).
+  - `results/baseline_every_slice_35/`: the every-slice baseline on the 35 tuning scans. `run_every_slice_35.csv` has per-slice Dice and pixel counts, `summary_every_slice_35.csv` has per-scan Dice and box count, and `detail_every_slice_35.csv` has per-slice area, centroid, and object score.
   - `results/single_box/`: the single-box run on the 35 tuning scans. `run_single_35.csv` and `summary_single_35.csv` are from the first run. `detail_single_35.csv` has the per-slice area, centroid, and object score. `run_single_35_v2.csv` is the second run, which adds ground-truth pixel counts and a Dice recheck. `boundary_metrics_single_35.csv` has HD95 and NSD per scan.
 - `seed44_prompt_strategy_test/kaggle/runner.py` also saves the ground-truth pixel count (`gt_px`) and reloads each saved mask to check its Dice (`dice_reloaded`).
